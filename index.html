@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 — Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0A0E1A;
+    --navy2: #111827;
+    --slate: #1E2A3A;
+    --slate2: #243347;
+    --gold: #C9A84C;
+    --gold2: #E8C96A;
+    --green: #22C55E;
+    --red: #EF4444;
+    --text: #F0F4FF;
+    --muted: #8899AA;
+    --border: rgba(201,168,76,0.2);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--navy); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+  /* ── NAV ── */
+  .topbar {
+    background: rgba(10,14,26,0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; gap: 0;
+    padding: 0 24px;
+  }
+  .topbar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 2px;
+    color: var(--gold); padding: 14px 0;
+    margin-right: 32px; white-space: nowrap;
+  }
+  .topbar-logo span { color: var(--text); }
+  .nav-tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+  .nav-tab {
+    padding: 14px 18px; cursor: pointer;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+    color: var(--muted); border-bottom: 3px solid transparent;
+    white-space: nowrap; transition: all .2s; background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 32px 24px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0A0E1A 0%, #1a2a1a 50%, #0A0E1A 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 48px 40px;
+    margin-bottom: 32px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '⚽'; font-size: 200px; position: absolute;
+    right: -20px; top: -20px; opacity: 0.04;
+    animation: spin 20s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero-badge {
+    display: inline-block; background: var(--gold);
+    color: #000; font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; padding: 4px 12px; border-radius: 100px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 72px); line-height: 1;
+    color: var(--text); margin-bottom: 8px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 500px; margin-bottom: 28px; }
+  .hero-stats { display: flex; gap: 32px; flex-wrap: wrap; }
+  .hero-stat strong { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--gold); }
+  .hero-stat span { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 2px; color: var(--text);
+    margin-bottom: 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── SCHEDULE CARDS ── */
+  .schedule-grid { display: grid; gap: 12px; }
+  .match-card {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 24px;
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 16px;
+    transition: border-color .2s, transform .2s;
+  }
+  .match-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .match-team { display: flex; align-items: center; gap: 10px; }
+  .match-team.right { flex-direction: row-reverse; text-align: right; }
+  .team-flag { font-size: 28px; }
+  .team-name { font-weight: 600; font-size: 15px; }
+  .team-country { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .match-center { text-align: center; }
+  .match-vs { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--gold); }
+  .match-info { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .match-date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── GROUP HEADERS ── */
+  .schedule-group { margin-bottom: 28px; }
+  .group-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: var(--gold); margin-bottom: 10px; text-transform: uppercase;
+  }
+
+  /* ── BRACKET ── */
+  .bracket-wrapper { overflow-x: auto; padding-bottom: 16px; }
+  .bracket {
+    display: flex; gap: 0; min-width: 900px;
+    align-items: stretch;
+  }
+  .bracket-round { flex: 1; display: flex; flex-direction: column; position: relative; }
+  .bracket-round-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px; letter-spacing: 2px; color: var(--gold);
+    text-align: center; padding: 10px; margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bracket-matches {
+    flex: 1; display: flex; flex-direction: column;
+    justify-content: space-around; gap: 8px; padding: 0 4px;
+  }
+  .bracket-match {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+    transition: border-color .2s;
+  }
+  .bracket-match:hover { border-color: var(--gold); }
+  .bracket-slot {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; font-size: 12px; font-weight: 600;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer; transition: background .15s;
+    position: relative;
+  }
+  .bracket-slot:last-child { border-bottom: none; }
+  .bracket-slot:hover { background: rgba(201,168,76,0.08); }
+  .bracket-slot.winner { background: rgba(201,168,76,0.12); color: var(--gold); }
+  .bracket-slot .slot-flag { font-size: 16px; }
+  .bracket-slot .slot-name { flex: 1; }
+  .bracket-slot .slot-score {
+    background: var(--slate2); width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px; font-size: 13px; font-weight: 700;
+    color: var(--gold);
+  }
+  .bracket-connector {
+    position: absolute; right: -4px; width: 8px;
+    border-top: 1px solid var(--border); top: 50%;
+  }
+
+  /* ── PREDICT FORM ── */
+  .predict-section { margin-bottom: 32px; }
+  .form-card {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; }
+  .form-group input, .form-group select {
+    background: var(--navy2); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 14px; border-radius: 8px;
+    font-family: 'Inter', sans-serif; font-size: 14px;
+    outline: none; transition: border-color .2s;
+    width: 100%;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+  .form-group select option { background: var(--navy2); }
+  .score-inputs {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .score-inputs input {
+    width: 64px; text-align: center;
+    font-size: 22px; font-weight: 700; padding: 8px;
+  }
+  .score-sep { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--gold); }
+  .btn {
+    padding: 12px 28px; border-radius: 8px; cursor: pointer;
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 0.5px; transition: all .2s; border: none;
+  }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-gold:hover { background: var(--gold2); transform: translateY(-1px); box-shadow: 0 4px 20px rgba(201,168,76,0.3); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── PREDICTIONS LIST ── */
+  .predictions-list { display: grid; gap: 10px; margin-top: 24px; }
+  .pred-card {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px;
+    display: flex; align-items: center; gap: 16px;
+    animation: fadeIn .3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .pred-user { font-weight: 700; font-size: 14px; min-width: 120px; }
+  .pred-match { flex: 1; font-size: 13px; color: var(--muted); }
+  .pred-score {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px;
+    color: var(--gold); letter-spacing: 2px;
+  }
+  .pred-points {
+    padding: 4px 10px; border-radius: 100px;
+    font-size: 12px; font-weight: 700;
+    background: rgba(34,197,94,0.15); color: var(--green);
+  }
+
+  /* ── LEADERBOARD ── */
+  .leaderboard { display: grid; gap: 10px; }
+  .lb-card {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 20px;
+    display: flex; align-items: center; gap: 16px;
+    transition: transform .2s;
+  }
+  .lb-card:hover { transform: translateX(4px); }
+  .lb-card.rank-1 { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+  .lb-card.rank-2 { border-color: #C0C0C0; }
+  .lb-card.rank-3 { border-color: #CD7F32; }
+  .lb-rank {
+    font-family: 'Bebas Neue', sans-serif; font-size: 28px;
+    width: 44px; text-align: center; color: var(--muted);
+  }
+  .lb-card.rank-1 .lb-rank { color: var(--gold); }
+  .lb-card.rank-2 .lb-rank { color: #C0C0C0; }
+  .lb-card.rank-3 .lb-rank { color: #CD7F32; }
+  .lb-name { flex: 1; font-weight: 700; font-size: 16px; }
+  .lb-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .lb-points {
+    font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--gold);
+  }
+  .lb-pts-label { font-size: 11px; color: var(--muted); text-align: right; margin-top: -4px; }
+
+  /* ── CHAMPION PICK ── */
+  .champ-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .champ-card {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .champ-card:hover, .champ-card.selected {
+    border-color: var(--gold); background: rgba(201,168,76,0.1);
+    transform: translateY(-2px);
+  }
+  .champ-flag { font-size: 40px; margin-bottom: 8px; }
+  .champ-name { font-weight: 700; font-size: 14px; }
+  .champ-odds { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .champ-picks { font-size: 11px; color: var(--green); margin-top: 4px; }
+  .champ-form {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+  }
+  .autocomplete-wrap { position: relative; }
+  .autocomplete-list {
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--slate2); border: 1px solid var(--border);
+    border-radius: 8px; z-index: 50; max-height: 200px; overflow-y: auto;
+    display: none;
+  }
+  .autocomplete-list.open { display: block; }
+  .autocomplete-item {
+    padding: 10px 14px; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; gap: 10px;
+    transition: background .15s;
+  }
+  .autocomplete-item:hover { background: rgba(201,168,76,0.1); color: var(--gold); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--slate2); border: 1px solid var(--gold);
+    border-radius: var(--radius); padding: 14px 20px;
+    font-size: 14px; font-weight: 600; z-index: 999;
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s; max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--red); }
+
+  /* ── EMPTY ── */
+  .empty {
+    text-align: center; padding: 48px 24px;
+    color: var(--muted); font-size: 14px;
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* ── TABS ── */
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 24px; }
+  .tab-btn {
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 600; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); transition: all .2s;
+  }
+  .tab-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+  /* ── POINTS GUIDE ── */
+  .points-guide {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 24px;
+  }
+  .points-guide h3 { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .points-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
+  .points-row:last-child { border-bottom: none; }
+  .pts-value { font-weight: 700; color: var(--gold); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px); z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--slate); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; width: 90%; max-width: 440px;
+    transform: scale(.95); transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--gold); margin-bottom: 16px; }
+  .modal-close { float: right; background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+  @media (max-width: 640px) {
+    .form-row { grid-template-columns: 1fr; }
+    .match-card { grid-template-columns: 1fr; gap: 8px; }
+    .match-team.right { flex-direction: row; text-align: left; }
+    .hero { padding: 28px 20px; }
+    .lb-card { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">FIFA<span>2026</span> ⚽ PREDICTOR</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard')">🏟 Dashboard</button>
+    <button class="nav-tab" onclick="showPage('schedule')">📅 Jadwal</button>
+    <button class="nav-tab" onclick="showPage('bracket')">🏆 Bracket</button>
+    <button class="nav-tab" onclick="showPage('predict')">🎯 Tebak Skor</button>
+    <button class="nav-tab" onclick="showPage('champion')">👑 Juara Dunia</button>
+    <button class="nav-tab" onclick="showPage('leaderboard')">📊 Leaderboard</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: DASHBOARD
+═══════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="hero">
+    <div class="hero-badge">FIFA WORLD CUP 2026</div>
+    <h1>PREDICT THE<br><span>CHAMPION</span></h1>
+    <p>Tebak skor babak 16 besar, isi bracket fase gugur, dan prediksi juara dunia FIFA 2026. Kumpulkan poin terbanyak!</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong id="stat-predictions">0</strong><span>PREDIKSI MASUK</span></div>
+      <div class="hero-stat"><strong id="stat-players">0</strong><span>PESERTA</span></div>
+      <div class="hero-stat"><strong id="stat-matches">48</strong><span>PERTANDINGAN R16</span></div>
+      <div class="hero-stat"><strong>USA 🇺🇸</strong><span>TUAN RUMAH</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">Pertandingan Hari Ini</div>
+  <div id="today-matches" class="schedule-grid"></div>
+
+  <div class="section-title" style="margin-top:32px">Top Predictor</div>
+  <div id="dash-leaderboard" class="leaderboard"></div>
+
+  <div class="points-guide" style="margin-top:32px">
+    <h3>📋 Sistem Poin</h3>
+    <div class="points-row"><span>Tebak pemenang (hasil benar)</span><span class="pts-value">+3 poin</span></div>
+    <div class="points-row"><span>Tebak skor TEPAT (exact score)</span><span class="pts-value">+5 poin</span></div>
+    <div class="points-row"><span>Tebak juara dunia BENAR</span><span class="pts-value">+10 poin</span></div>
+    <div class="points-row"><span>Tebak finalist (2 tim final)</span><span class="pts-value">+5 poin</span></div>
+    <div class="points-row"><span>Tebak semifinalis (4 tim)</span><span class="pts-value">+2 poin per tim</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: SCHEDULE
+═══════════════════════════════════════════════ -->
+<div id="page-schedule" class="page">
+  <div class="section-title">📅 Jadwal Resmi Babak 16 Besar</div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:24px;">Semua jadwal dalam Waktu Indonesia Barat (WIB) · Babak 16 Besar FIFA World Cup 2026</p>
+  <div id="schedule-container"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: BRACKET
+═══════════════════════════════════════════════ -->
+<div id="page-bracket" class="page">
+  <div class="section-title">🏆 Bracket Fase Gugur</div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Klik slot tim untuk mengisi prediksi tim yang lolos ke babak berikutnya. Simpan bracket-mu!</p>
+  <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
+    <button class="btn btn-gold" onclick="saveBracket()">💾 Simpan Bracket</button>
+    <button class="btn btn-outline" onclick="clearBracket()">🗑 Reset</button>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+      <input id="bracket-user" placeholder="Nama kamu..." style="background:var(--slate);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-family:'Inter',sans-serif;font-size:13px;outline:none;width:160px">
+    </div>
+  </div>
+  <div class="bracket-wrapper">
+    <div class="bracket" id="bracket-container"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: PREDICT
+═══════════════════════════════════════════════ -->
+<div id="page-predict" class="page">
+  <div class="section-title">🎯 Tebak Skor Pertandingan</div>
+
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nama Kamu</label>
+        <input id="pred-name" placeholder="Masukkan nama..." />
+      </div>
+      <div class="form-group">
+        <label>Pilih Pertandingan</label>
+        <select id="pred-match" onchange="updatePredMatch()">
+          <option value="">-- Pilih pertandingan --</option>
+        </select>
+      </div>
+    </div>
+    <div id="pred-match-display" style="margin-bottom:16px;display:none">
+      <div class="match-card" style="margin-bottom:0;cursor:default">
+        <div class="match-team">
+          <span class="team-flag" id="pred-flag1">🏳</span>
+          <div><div class="team-name" id="pred-team1">Team A</div></div>
+        </div>
+        <div class="match-center">
+          <div class="score-inputs">
+            <input id="score1" type="number" min="0" max="20" value="0" class="form-group" style="width:64px;text-align:center;font-size:22px;font-weight:700;padding:8px;background:var(--navy2);border:1px solid var(--border);border-radius:8px;color:var(--text);" />
+            <div class="score-sep">:</div>
+            <input id="score2" type="number" min="0" max="20" value="0" class="form-group" style="width:64px;text-align:center;font-size:22px;font-weight:700;padding:8px;background:var(--navy2);border:1px solid var(--border);border-radius:8px;color:var(--text);" />
+          </div>
+          <div class="match-vs" style="margin-top:4px;font-size:13px">SKOR PREDIKSI</div>
+        </div>
+        <div class="match-team right">
+          <span class="team-flag" id="pred-flag2">🏳</span>
+          <div><div class="team-name" id="pred-team2">Team B</div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="submitPrediction()" style="width:100%">⚡ Simpan Prediksi</button>
+  </div>
+
+  <div id="my-predictions">
+    <div class="section-title" style="margin-top:32px">Semua Prediksi Masuk</div>
+    <div id="predictions-list" class="predictions-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: CHAMPION
+═══════════════════════════════════════════════ -->
+<div id="page-champion" class="page">
+  <div class="section-title">👑 Tebak Juara Dunia 2026</div>
+
+  <div class="champ-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nama Kamu</label>
+        <input id="champ-name" placeholder="Masukkan nama..." />
+      </div>
+      <div class="form-group">
+        <label>Pilih Negara Juara</label>
+        <div class="autocomplete-wrap">
+          <input id="champ-country-input" placeholder="Ketik nama negara..." autocomplete="off" oninput="filterCountries()" onfocus="filterCountries()" />
+          <div class="autocomplete-list" id="country-autocomplete"></div>
+        </div>
+        <input type="hidden" id="champ-country-val" />
+        <input type="hidden" id="champ-flag-val" />
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="submitChampion()" style="width:100%">👑 Submit Prediksi Juara</button>
+  </div>
+
+  <div class="section-title">Prediksi Juara Masuk</div>
+  <div id="champ-grid" class="champ-grid"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: LEADERBOARD
+═══════════════════════════════════════════════ -->
+<div id="page-leaderboard" class="page">
+  <div class="section-title">📊 Papan Peringkat</div>
+  <div class="points-guide">
+    <h3>📋 Cara Perhitungan Poin</h3>
+    <div class="points-row"><span>Tebak pemenang saja (menang/seri/kalah benar)</span><span class="pts-value">+3 poin</span></div>
+    <div class="points-row"><span>Tebak skor tepat (exact score)</span><span class="pts-value">+5 poin</span></div>
+    <div class="points-row"><span>Tebak juara dunia benar</span><span class="pts-value">+10 poin</span></div>
+  </div>
+  <div id="leaderboard-full" class="leaderboard"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BRACKET MODAL -->
+<div class="modal-overlay" id="bracket-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeBracketModal()">✕</button>
+    <h2>Pilih Tim</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Pilih tim yang menurutmu akan lolos ke babak berikutnya:</p>
+    <div id="bracket-modal-teams" style="display:grid;gap:8px;max-height:400px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════════
+
+const TEAMS = [
+  { name: 'Argentina', flag: '🇦🇷' },
+  { name: 'Brazil', flag: '🇧🇷' },
+  { name: 'France', flag: '🇫🇷' },
+  { name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+  { name: 'Germany', flag: '🇩🇪' },
+  { name: 'Spain', flag: '🇪🇸' },
+  { name: 'Portugal', flag: '🇵🇹' },
+  { name: 'Netherlands', flag: '🇳🇱' },
+  { name: 'Belgium', flag: '🇧🇪' },
+  { name: 'Italy', flag: '🇮🇹' },
+  { name: 'Croatia', flag: '🇭🇷' },
+  { name: 'Uruguay', flag: '🇺🇾' },
+  { name: 'Mexico', flag: '🇲🇽' },
+  { name: 'USA', flag: '🇺🇸' },
+  { name: 'Canada', flag: '🇨🇦' },
+  { name: 'Japan', flag: '🇯🇵' },
+  { name: 'South Korea', flag: '🇰🇷' },
+  { name: 'Senegal', flag: '🇸🇳' },
+  { name: 'Morocco', flag: '🇲🇦' },
+  { name: 'Ecuador', flag: '🇪🇨' },
+  { name: 'Colombia', flag: '🇨🇴' },
+  { name: 'Australia', flag: '🇦🇺' },
+  { name: 'Switzerland', flag: '🇨🇭' },
+  { name: 'Denmark', flag: '🇩🇰' },
+  { name: 'Poland', flag: '🇵🇱' },
+  { name: 'Serbia', flag: '🇷🇸' },
+  { name: 'Ghana', flag: '🇬🇭' },
+  { name: 'Cameroon', flag: '🇨🇲' },
+  { name: 'Saudi Arabia', flag: '🇸🇦' },
+  { name: 'Iran', flag: '🇮🇷' },
+  { name: 'Indonesia', flag: '🇮🇩' },
+  { name: 'Tunisia', flag: '🇹🇳' },
+];
+
+// 16 Best of Round of 32 — official WC2026 R16 schedule (projected)
+const MATCHES = [
+  { id: 'm1', round: 'Babak 16 Besar – Sesi 1', date: '29 Jun 2026', time: '22:00 WIB', venue: 'MetLife Stadium, New York', team1: 'Argentina', flag1: '🇦🇷', team2: 'Colombia', flag2: '🇨🇴' },
+  { id: 'm2', round: 'Babak 16 Besar – Sesi 1', date: '30 Jun 2026', time: '02:00 WIB', venue: 'SoFi Stadium, Los Angeles', team1: 'France', flag1: '🇫🇷', team2: 'Morocco', flag2: '🇲🇦' },
+  { id: 'm3', round: 'Babak 16 Besar – Sesi 2', date: '30 Jun 2026', time: '22:00 WIB', venue: 'AT&T Stadium, Dallas', team1: 'Brazil', flag1: '🇧🇷', team2: 'South Korea', flag2: '🇰🇷' },
+  { id: 'm4', round: 'Babak 16 Besar – Sesi 2', date: '01 Jul 2026', time: '02:00 WIB', venue: 'Levi\'s Stadium, San Francisco', team1: 'England', flag1: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', team2: 'Senegal', flag2: '🇸🇳' },
+  { id: 'm5', round: 'Babak 16 Besar – Sesi 3', date: '01 Jul 2026', time: '22:00 WIB', venue: 'Mercedes-Benz Stadium, Atlanta', team1: 'Spain', flag1: '🇪🇸', team2: 'Japan', flag2: '🇯🇵' },
+  { id: 'm6', round: 'Babak 16 Besar – Sesi 3', date: '02 Jul 2026', time: '02:00 WIB', venue: 'Estadio Azteca, Mexico City', team1: 'Germany', flag1: '🇩🇪', team2: 'Mexico', flag2: '🇲🇽' },
+  { id: 'm7', round: 'Babak 16 Besar – Sesi 4', date: '02 Jul 2026', time: '22:00 WIB', venue: 'BC Place, Vancouver', team1: 'Portugal', flag1: '🇵🇹', team2: 'Switzerland', flag2: '🇨🇭' },
+  { id: 'm8', round: 'Babak 16 Besar – Sesi 4', date: '03 Jul 2026', time: '02:00 WIB', venue: 'BMO Field, Toronto', team1: 'Netherlands', flag1: '🇳🇱', team2: 'Denmark', flag2: '🇩🇰' },
+  { id: 'm9', round: 'Babak 16 Besar – Sesi 5', date: '03 Jul 2026', time: '22:00 WIB', venue: 'Hard Rock Stadium, Miami', team1: 'USA', flag1: '🇺🇸', team2: 'Ecuador', flag2: '🇪🇨' },
+  { id: 'm10', round: 'Babak 16 Besar – Sesi 5', date: '04 Jul 2026', time: '02:00 WIB', venue: 'Allegiant Stadium, Las Vegas', team1: 'Croatia', flag1: '🇭🇷', team2: 'Belgium', flag2: '🇧🇪' },
+  { id: 'm11', round: 'Babak 16 Besar – Sesi 6', date: '04 Jul 2026', time: '22:00 WIB', venue: 'Empower Field, Denver', team1: 'Uruguay', flag1: '🇺🇾', team2: 'Poland', flag2: '🇵🇱' },
+  { id: 'm12', round: 'Babak 16 Besar – Sesi 6', date: '05 Jul 2026', time: '02:00 WIB', venue: 'Lincoln Financial Field, Philadelphia', team1: 'Italy', flag1: '🇮🇹', team2: 'Australia', flag2: '🇦🇺' },
+  { id: 'm13', round: 'Babak 16 Besar – Sesi 7', date: '05 Jul 2026', time: '22:00 WIB', venue: 'Arrowhead Stadium, Kansas City', team1: 'Canada', flag1: '🇨🇦', team2: 'Serbia', flag2: '🇷🇸' },
+  { id: 'm14', round: 'Babak 16 Besar – Sesi 7', date: '06 Jul 2026', time: '02:00 WIB', venue: 'Gillette Stadium, Boston', team1: 'Indonesia', flag1: '🇮🇩', team2: 'Saudi Arabia', flag2: '🇸🇦' },
+  { id: 'm15', round: 'Babak 16 Besar – Sesi 8', date: '06 Jul 2026', time: '22:00 WIB', venue: 'NRG Stadium, Houston', team1: 'Cameroon', flag1: '🇨🇲', team2: 'Tunisia', flag2: '🇹🇳' },
+  { id: 'm16', round: 'Babak 16 Besar – Sesi 8', date: '07 Jul 2026', time: '02:00 WIB', venue: 'Soldier Field, Chicago', team1: 'Denmark', flag1: '🇩🇰', team2: 'Ghana', flag2: '🇬🇭' },
+];
+
+const BRACKET_ROUNDS = [
+  { id: 'r16', label: '16 Besar', slots: 8 },
+  { id: 'qf',  label: 'Perempat Final', slots: 4 },
+  { id: 'sf',  label: 'Semifinal', slots: 2 },
+  { id: 'f',   label: 'FINAL', slots: 1 },
+  { id: 'ch',  label: '🏆 JUARA', slots: 1 },
+];
+
+// ═══════════════════════════════════════════════════════════
+//  STORAGE (memory)
+// ═══════════════════════════════════════════════════════════
+let state = {
+  predictions: [],   // { user, matchId, score1, score2, ts }
+  champions: [],     // { user, country, flag, ts }
+  bracket: {},       // { slotKey: { name, flag } }
+  actualResults: {}, // { matchId: { score1, score2 } }  — admin only
+};
+
+function saveState() {
+  try { localStorage.setItem('wc2026_state', JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('wc2026_state');
+    if (s) state = Object.assign(state, JSON.parse(s));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  renderPage(id);
+}
+
+function renderPage(id) {
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'schedule') renderSchedule();
+  if (id === 'bracket') renderBracket();
+  if (id === 'predict') renderPredict();
+  if (id === 'champion') renderChampion();
+  if (id === 'leaderboard') renderLeaderboard();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function renderDashboard() {
+  document.getElementById('stat-predictions').textContent = state.predictions.length;
+  const players = new Set([...state.predictions.map(p => p.user), ...state.champions.map(c => c.user)]);
+  document.getElementById('stat-players').textContent = players.size;
+
+  // Today's matches (show first 4)
+  const el = document.getElementById('today-matches');
+  el.innerHTML = MATCHES.slice(0, 4).map(m => matchCardHTML(m)).join('');
+
+  // Mini leaderboard
+  const lb = document.getElementById('dash-leaderboard');
+  const scores = computeLeaderboard();
+  if (scores.length === 0) {
+    lb.innerHTML = `<div class="empty"><div class="empty-icon">🏆</div>Belum ada peserta. Mulai tebak sekarang!</div>`;
+  } else {
+    lb.innerHTML = scores.slice(0, 5).map((s, i) => lbCardHTML(s, i)).join('');
+  }
+}
+
+function matchCardHTML(m) {
+  return `<div class="match-card">
+    <div class="match-team">
+      <span class="team-flag">${m.flag1}</span>
+      <div><div class="team-name">${m.team1}</div><div class="team-country">${m.round}</div></div>
+    </div>
+    <div class="match-center">
+      <div class="match-vs">VS</div>
+      <div class="match-info">${m.venue.split(',')[0]}</div>
+      <div class="match-date">${m.date} · ${m.time}</div>
+    </div>
+    <div class="match-team right">
+      <span class="team-flag">${m.flag2}</span>
+      <div><div class="team-name">${m.team2}</div><div class="team-country">${m.venue.split(',')[1] || ''}</div></div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SCHEDULE
+// ═══════════════════════════════════════════════════════════
+function renderSchedule() {
+  const groups = {};
+  MATCHES.forEach(m => {
+    if (!groups[m.round]) groups[m.round] = [];
+    groups[m.round].push(m);
+  });
+  document.getElementById('schedule-container').innerHTML = Object.entries(groups).map(([round, matches]) =>
+    `<div class="schedule-group">
+      <div class="group-label">${round}</div>
+      <div class="schedule-grid">${matches.map(matchCardHTML).join('')}</div>
+    </div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BRACKET
+// ═══════════════════════════════════════════════════════════
+let bracketModalSlot = null;
+
+function renderBracket() {
+  const rounds = [
+    { label: '16 Besar', count: 8 },
+    { label: 'Perempat Final', count: 4 },
+    { label: 'Semifinal', count: 2 },
+    { label: 'FINAL', count: 1 },
+    { label: '🏆 JUARA', count: 1 },
+  ];
+  const roundIds = ['r16', 'qf', 'sf', 'f', 'ch'];
+
+  document.getElementById('bracket-container').innerHTML = rounds.map((r, ri) => {
+    const slots = Array.from({ length: r.count }, (_, si) => {
+      const key = `${roundIds[ri]}_${si}`;
+      const slot = state.bracket[key] || {};
+      return `<div class="bracket-match">
+        <div class="bracket-slot" onclick="openBracketModal('${key}', 0)" data-slot="${key}_0">
+          <span class="slot-flag">${slot.flag1 || '🏳'}</span>
+          <span class="slot-name">${slot.name1 || 'TBD'}</span>
+        </div>
+        <div class="bracket-slot" onclick="openBracketModal('${key}', 1)" data-slot="${key}_1">
+          <span class="slot-flag">${slot.flag2 || '🏳'}</span>
+          <span class="slot-name">${slot.name2 || 'TBD'}</span>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="bracket-round">
+      <div class="bracket-round-title">${r.label}</div>
+      <div class="bracket-matches">${slots}</div>
+    </div>`;
+  }).join('');
+}
+
+function openBracketModal(key, pos) {
+  bracketModalSlot = { key, pos };
+  const modal = document.getElementById('bracket-modal');
+  const container = document.getElementById('bracket-modal-teams');
+  container.innerHTML = TEAMS.map(t =>
+    `<div class="autocomplete-item" onclick="selectBracketTeam('${t.name}','${t.flag}')">
+      <span style="font-size:24px">${t.flag}</span> ${t.name}
+    </div>`
+  ).join('');
+  modal.classList.add('open');
+}
+
+function selectBracketTeam(name, flag) {
+  if (!bracketModalSlot) return;
+  const { key, pos } = bracketModalSlot;
+  if (!state.bracket[key]) state.bracket[key] = {};
+  if (pos === 0) { state.bracket[key].name1 = name; state.bracket[key].flag1 = flag; }
+  else { state.bracket[key].name2 = name; state.bracket[key].flag2 = flag; }
+  closeBracketModal();
+  renderBracket();
+}
+
+function closeBracketModal() {
+  document.getElementById('bracket-modal').classList.remove('open');
+  bracketModalSlot = null;
+}
+
+function saveBracket() {
+  const name = document.getElementById('bracket-user').value.trim();
+  saveState();
+  showToast('✅ Bracket tersimpan!', 'success');
+}
+
+function clearBracket() {
+  if (confirm('Reset semua isi bracket?')) {
+    state.bracket = {};
+    saveState();
+    renderBracket();
+    showToast('🗑 Bracket direset', '');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PREDICT
+// ═══════════════════════════════════════════════════════════
+function renderPredict() {
+  const sel = document.getElementById('pred-match');
+  sel.innerHTML = '<option value="">-- Pilih pertandingan --</option>' +
+    MATCHES.map(m => `<option value="${m.id}">${m.flag1} ${m.team1} vs ${m.team2} ${m.flag2} · ${m.date}</option>`).join('');
+  renderPredictionsList();
+}
+
+function updatePredMatch() {
+  const id = document.getElementById('pred-match').value;
+  const disp = document.getElementById('pred-match-display');
+  if (!id) { disp.style.display = 'none'; return; }
+  const m = MATCHES.find(x => x.id === id);
+  disp.style.display = 'block';
+  document.getElementById('pred-flag1').textContent = m.flag1;
+  document.getElementById('pred-team1').textContent = m.team1;
+  document.getElementById('pred-flag2').textContent = m.flag2;
+  document.getElementById('pred-team2').textContent = m.team2;
+}
+
+function submitPrediction() {
+  const name = document.getElementById('pred-name').value.trim();
+  const matchId = document.getElementById('pred-match').value;
+  const s1 = parseInt(document.getElementById('score1').value) || 0;
+  const s2 = parseInt(document.getElementById('score2').value) || 0;
+
+  if (!name) { showToast('⚠️ Masukkan nama kamu dulu!', 'error'); return; }
+  if (!matchId) { showToast('⚠️ Pilih pertandingan!', 'error'); return; }
+
+  // Check duplicate
+  const dupe = state.predictions.find(p => p.user.toLowerCase() === name.toLowerCase() && p.matchId === matchId);
+  if (dupe) { showToast('⚠️ Kamu sudah tebak pertandingan ini!', 'error'); return; }
+
+  state.predictions.push({ user: name, matchId, score1: s1, score2: s2, ts: Date.now() });
+  saveState();
+  renderPredictionsList();
+  showToast(`✅ Prediksi "${name}" tersimpan!`, 'success');
+  document.getElementById('pred-match').value = '';
+  document.getElementById('pred-match-display').style.display = 'none';
+  document.getElementById('score1').value = 0;
+  document.getElementById('score2').value = 0;
+}
+
+function renderPredictionsList() {
+  const el = document.getElementById('predictions-list');
+  if (state.predictions.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🎯</div>Belum ada prediksi. Jadilah yang pertama!</div>`;
+    return;
+  }
+  el.innerHTML = [...state.predictions].reverse().map(p => {
+    const m = MATCHES.find(x => x.id === p.matchId);
+    const pts = calcPredPoints(p);
+    return `<div class="pred-card">
+      <div class="pred-user">👤 ${p.user}</div>
+      <div class="pred-match">${m ? `${m.flag1} ${m.team1} vs ${m.team2} ${m.flag2}` : p.matchId}</div>
+      <div class="pred-score">${p.score1} : ${p.score2}</div>
+      <div class="pred-points">${pts > 0 ? '+' + pts + ' pts' : pts === -1 ? '⏳ Belum' : '0 pts'}</div>
+    </div>`;
+  }).join('');
+}
+
+function calcPredPoints(p) {
+  const result = state.actualResults[p.matchId];
+  if (!result) return -1; // not played yet
+  const exactMatch = result.score1 === p.score1 && result.score2 === p.score2;
+  if (exactMatch) return 5;
+  const correctWinner =
+    (result.score1 > result.score2 && p.score1 > p.score2) ||
+    (result.score1 < result.score2 && p.score1 < p.score2) ||
+    (result.score1 === result.score2 && p.score1 === p.score2);
+  return correctWinner ? 3 : 0;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CHAMPION
+// ═══════════════════════════════════════════════════════════
+let selectedChampTeam = null;
+
+function filterCountries() {
+  const val = document.getElementById('champ-country-input').value.toLowerCase();
+  const list = document.getElementById('country-autocomplete');
+  const filtered = TEAMS.filter(t => t.name.toLowerCase().includes(val));
+  if (filtered.length === 0 || val === '') {
+    list.classList.remove('open');
+    return;
+  }
+  list.innerHTML = filtered.map(t =>
+    `<div class="autocomplete-item" onclick="selectChampCountry('${t.name}','${t.flag}')">
+      <span style="font-size:20px">${t.flag}</span> ${t.name}
+    </div>`
+  ).join('');
+  list.classList.add('open');
+}
+
+function selectChampCountry(name, flag) {
+  document.getElementById('champ-country-input').value = name;
+  document.getElementById('champ-country-val').value = name;
+  document.getElementById('champ-flag-val').value = flag;
+  document.getElementById('country-autocomplete').classList.remove('open');
+  selectedChampTeam = { name, flag };
+}
+
+function submitChampion() {
+  const name = document.getElementById('champ-name').value.trim();
+  const country = document.getElementById('champ-country-val').value;
+  const flag = document.getElementById('champ-flag-val').value;
+
+  if (!name) { showToast('⚠️ Masukkan nama kamu!', 'error'); return; }
+  if (!country) { showToast('⚠️ Pilih negara juara!', 'error'); return; }
+
+  const dupe = state.champions.find(c => c.user.toLowerCase() === name.toLowerCase());
+  if (dupe) {
+    // Update
+    dupe.country = country; dupe.flag = flag; dupe.ts = Date.now();
+    saveState();
+    renderChampionGrid();
+    showToast(`🔄 Prediksi "${name}" diupdate ke ${flag} ${country}!`, 'success');
+    return;
+  }
+
+  state.champions.push({ user: name, country, flag, ts: Date.now() });
+  saveState();
+  renderChampionGrid();
+  showToast(`👑 "${name}" memilih ${flag} ${country} sebagai juara!`, 'success');
+  document.getElementById('champ-name').value = '';
+  document.getElementById('champ-country-input').value = '';
+  document.getElementById('champ-country-val').value = '';
+  document.getElementById('champ-flag-val').value = '';
+}
+
+function renderChampion() {
+  renderChampionGrid();
+}
+
+function renderChampionGrid() {
+  // Group by country
+  const counts = {};
+  state.champions.forEach(c => {
+    if (!counts[c.country]) counts[c.country] = { flag: c.flag, count: 0, users: [] };
+    counts[c.country].count++;
+    counts[c.country].users.push(c.user);
+  });
+
+  const el = document.getElementById('champ-grid');
+  if (Object.keys(counts).length === 0) {
+    el.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-icon">👑</div>Belum ada yang pilih juara. Jadilah yang pertama!</div>`;
+    return;
+  }
+  const sorted = Object.entries(counts).sort((a, b) => b[1].count - a[1].count);
+  el.innerHTML = sorted.map(([country, d]) =>
+    `<div class="champ-card">
+      <div class="champ-flag">${d.flag}</div>
+      <div class="champ-name">${country}</div>
+      <div class="champ-picks">👥 ${d.count} pemilih</div>
+      <div class="champ-odds" style="margin-top:6px;font-size:11px;color:var(--muted)">${d.users.slice(0,3).join(', ')}${d.users.length > 3 ? '...' : ''}</div>
+    </div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  LEADERBOARD
+// ═══════════════════════════════════════════════════════════
+function computeLeaderboard() {
+  const scoreMap = {};
+
+  state.predictions.forEach(p => {
+    if (!scoreMap[p.user]) scoreMap[p.user] = { user: p.user, pts: 0, exactCount: 0, predCount: 0 };
+    scoreMap[p.user].predCount++;
+    const pts = calcPredPoints(p);
+    if (pts > 0) {
+      scoreMap[p.user].pts += pts;
+      if (pts === 5) scoreMap[p.user].exactCount++;
+    }
+  });
+
+  // Champion points
+  const trueChamp = state.actualResults['__champion'];
+  state.champions.forEach(c => {
+    if (!scoreMap[c.user]) scoreMap[c.user] = { user: c.user, pts: 0, exactCount: 0, predCount: 0 };
+    if (trueChamp && trueChamp.country === c.country) {
+      scoreMap[c.user].pts += 10;
+    }
+  });
+
+  return Object.values(scoreMap).sort((a, b) => b.pts - a.pts || b.exactCount - a.exactCount);
+}
+
+function renderLeaderboard() {
+  const scores = computeLeaderboard();
+  const el = document.getElementById('leaderboard-full');
+  if (scores.length === 0) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📊</div>Belum ada peserta.</div>`;
+    return;
+  }
+  el.innerHTML = scores.map((s, i) => lbCardHTML(s, i)).join('');
+}
+
+function lbCardHTML(s, i) {
+  const medals = ['🥇', '🥈', '🥉'];
+  return `<div class="lb-card rank-${i+1}">
+    <div class="lb-rank">${medals[i] || (i + 1)}</div>
+    <div>
+      <div class="lb-name">${s.user}</div>
+      <div class="lb-detail">${s.predCount} prediksi · ${s.exactCount} exact score</div>
+    </div>
+    <div style="text-align:right">
+      <div class="lb-points">${s.pts}</div>
+      <div class="lb-pts-label">POIN</div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('click', e => {
+  if (!e.target.closest('.autocomplete-wrap')) {
+    document.querySelectorAll('.autocomplete-list').forEach(l => l.classList.remove('open'));
+  }
+  if (e.target === document.getElementById('bracket-modal')) closeBracketModal();
+});
+
+loadState();
+renderDashboard();
+</script>
+</body>
+</html>
